@@ -201,6 +201,10 @@
   .opt.wrong { animation: shake .4s; opacity: .4; pointer-events: none; }
   .opt.right { animation: honk .5s, drive 1.1s .5s ease-in forwards; }
   .opt.locked { pointer-events: none; }
+  .opt.reveal {
+    animation: honk .6s 2;
+    filter: drop-shadow(0 0 16px #ffd23f) drop-shadow(0 0 28px #ffd23f) drop-shadow(0 8px 0 rgba(0,0,0,.18));
+  }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
     20% { transform: translateX(-14px); }
@@ -294,6 +298,8 @@
     border-radius: 14px; border: 3px solid #e3e0ef; background: #fff;
     color: var(--ink); cursor: pointer; outline: none;
   }
+  .chip { text-transform: uppercase; }
+  #rec-big { text-transform: uppercase; }
   .chip.has { background: #d3f9d8; border-color: #51cf66; }
   .chip.cur { outline: 4px solid var(--sun); }
   #rec-big { font-size: 96px; font-weight: 700; line-height: 1; }
@@ -403,6 +409,7 @@
   const LANG = "es-AR";
   const SYLLABLE_RATE = 0.4;     // velocidad de la sílaba (más bajo = más lento)
   const TALK_RATE = 0.8;         // velocidad de las frases ("¡Muy bien!")
+  const RESET_STARS_ON_ERROR = false;  // true = un error borra TODAS las estrellas; false = solo no suma esa ronda
 
   // Sílabas de más a menos populares. Empezamos con a, i, o para que
   // las 3 opciones siempre tengan vocales distintas.
@@ -415,7 +422,6 @@
   ];
   const START_POOL = 9;  // ma pa ba mi pi bi mo po bo
   const PRAISE = ["¡Muy bien!", "¡Genial!", "¡Excelente!", "¡Bravo!", "¡Eso es!"];
-  const RETRY  = ["¡Casi! Escuchá de nuevo", "Probá otra vez", "¡Vos podés!"];
   const PRAISE_EMOJI = ["🎉","🌟","👏","🥳","💪"];
   const CAR_COLORS = ["#ff5a5f", "#3b9cff", "#2fbf71"];
 
@@ -562,19 +568,20 @@
   // Si hay grabación se usa; si no, la voz del navegador con la sílaba alargada
   // ("ma" -> "maaa"), dicha dos veces y bien despacio.
   const stretched = syl => syl[0] + syl[1] + syl[1] + syl[1];
-  async function saySyllable(syl) {
+  async function saySyllable(syl, times = CLIP_REPEATS) {
     interrupt();
     const my = speakToken;
     if (clips[syl]) {
-      for (let i = 0; i < CLIP_REPEATS; i++) {
+      for (let i = 0; i < times; i++) {
         if (my !== speakToken) return;
         await playClip(syl);
-        if (i < CLIP_REPEATS - 1) await wait(700);
+        if (i < times - 1) await wait(700);
       }
       return;
     }
     const s = stretched(syl);
     await speak(s, { rate: SYLLABLE_RATE, pitch: 1.05 });
+    if (times < 2) return;
     await wait(450);
     if (my !== speakToken) return;         // cambió la ronda mientras hablaba
     await speak(s, { rate: SYLLABLE_RATE, pitch: 1.05 });
@@ -603,7 +610,7 @@
   // =========================================================
   //  Juego
   // =========================================================
-  let stars = 0, target = null, locked = false, wins = 0;
+  let stars = 0, target = null, locked = false, wins = 0, roundId = 0;
   try { wins = parseInt(localStorage.getItem("silabas_wins") || "0", 10) || 0; } catch(e){}
 
   const rand = n => Math.floor(Math.random() * n);
@@ -639,6 +646,7 @@
   }
 
   function newRound() {
+    roundId++;
     locked = false;
     const pool = SYLLABLES.slice(0, poolSize());
 
@@ -652,7 +660,8 @@
     choices.forEach((syl, i) => {
       const b = document.createElement("button");
       b.className = "opt";
-      b.innerHTML = carSVG(colors[i], syl);
+      b.dataset.syl = syl;
+      b.innerHTML = carSVG(colors[i], syl.toUpperCase());
       b.addEventListener("pointerdown", () => choose(b, syl));
       optionsEl.appendChild(b);
     });
@@ -661,6 +670,7 @@
   }
 
   function sayTarget() {
+    if (!target) return;
     listenBtn.classList.remove("talking");
     void listenBtn.offsetWidth;
     listenBtn.classList.add("talking");
@@ -690,6 +700,7 @@
 
   async function choose(btn, syl) {
     if (locked) return;
+    const rid = roundId;
     interrupt();
     if (syl === target) {
       locked = true;
@@ -705,12 +716,26 @@
       await wait(500);
       await speak(PRAISE[i], { rate: TALK_RATE });
       await wait(500);
+      if (rid !== roundId) return;
       if (stars >= STARS_TO_WIN) win(); else newRound();
     } else {
+      // Error: esta ronda no da estrella. Se dice la sílaba que tocó, se le
+      // muestra cuál era la correcta y se empieza otra ronda.
+      locked = true;
+      document.querySelectorAll(".opt").forEach(o => o.classList.add("locked"));
       btn.classList.add("wrong");
+      if (RESET_STARS_ON_ERROR) { stars = 0; renderStars(); }
       sndBad();
-      await speak(RETRY[rand(RETRY.length)], { rate: TALK_RATE });
-      if (!locked) sayTarget();
+      await saySyllable(syl, 1);                       // pronuncia la errónea
+      if (rid !== roundId) return;
+      await wait(600);
+      const good = [...optionsEl.children].find(o => o.dataset.syl === target);
+      if (good) good.classList.add("reveal");
+      await saySyllable(target, 1);                    // y la correcta
+      if (rid !== roundId) return;
+      await wait(1000);
+      if (rid !== roundId) return;
+      newRound();
     }
   }
 
@@ -875,7 +900,7 @@
     meterLoop(an);
     $("rec-record").classList.add("on");
     $("rec-record").textContent = "⏹ Listo";
-    recMsg(`Decí "${R.syl}"…`);
+    recMsg(`Decí "${R.syl.toUpperCase()}"…`);
     R.timer = setTimeout(stopRec, 3000);   // corta sola a los 3 s
   }
   function stopRec() {
@@ -966,7 +991,7 @@
   $("again-btn").addEventListener("click", startGame);
   listenBtn.addEventListener("pointerdown", () => { if (target && !locked) sayTarget(); });
   $("exit-btn").addEventListener("click", () => {
-    target = null; locked = true;
+    target = null; locked = true; roundId++;
     interrupt();
     show("start");
   });
