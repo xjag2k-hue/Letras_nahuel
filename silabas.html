@@ -117,7 +117,7 @@
   .driving .wheel { animation: spin .35s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
-  .mascot { width: clamp(220px, 44vw, 380px); animation: bounce 1.5s ease-in-out infinite; filter: drop-shadow(0 10px 0 rgba(0,0,0,.1)); }
+  .mascot { width: clamp(130px, 24vw, 230px); animation: bounce 1.5s ease-in-out infinite; filter: drop-shadow(0 10px 0 rgba(0,0,0,.1)); }
   @keyframes bounce {
     0%, 100% { transform: translateY(0) rotate(-2deg); }
     50%      { transform: translateY(-14px) rotate(2deg); }
@@ -299,6 +299,74 @@
   }
   body.home #version, #version.dark { color: rgba(255,255,255,.85); }
 
+  /* ---------- Copas y niveles ---------- */
+  #start { overflow-y: auto; }
+  #start h1 { margin-top: 2px; }
+  .cups {
+    display: flex; gap: clamp(10px, 2.5vw, 26px);
+    align-items: flex-end; justify-content: center;
+    width: 100%; max-width: 760px;
+  }
+  .cup-btn {
+    position: relative;
+    flex: 1; max-width: 220px;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    gap: 6px;
+    background: rgba(255,255,255,.88);
+    border: none; border-bottom: 8px solid rgba(0,0,0,.14);
+    border-radius: 26px;
+    padding: 12px 8px 10px;
+    cursor: pointer; outline: none;
+    font-family: inherit; color: var(--ink);
+    transition: transform .1s, border-bottom-width .1s;
+  }
+  .cup-btn:active { transform: translateY(5px); border-bottom-width: 3px; }
+  .cup-art { width: 100%; display: flex; justify-content: center; }
+  .cup-art svg { display: block; }
+  .cup-art.s1 svg { width: 46%; }
+  .cup-art.s2 svg { width: 68%; }
+  .cup-art.s3 svg { width: 92%; }
+  .cup-ex { font-size: clamp(13px, 2.4vw, 18px); font-weight: 600; opacity: .8; letter-spacing: .03em; }
+  .cup-badge {
+    position: absolute; top: -10px; right: -6px;
+    min-width: 32px; height: 32px; padding: 0 8px;
+    display: none; align-items: center; justify-content: center;
+    background: #ff5a5f; color: #fff; font-weight: 700; font-size: 18px;
+    border-radius: 16px; box-shadow: 0 3px 0 rgba(0,0,0,.2);
+  }
+
+  .cabinet { display: flex; gap: 16px; align-items: flex-end; justify-content: center; }
+  .cab-item { display: flex; flex-direction: column; align-items: center; font-weight: 700; font-size: 22px; line-height: 1.1; }
+  .cab-item svg { display: block; width: 100%; }
+  .cab-cup.s1 { width: 34px; }
+  .cab-cup.s2 { width: 48px; }
+  .cab-cup.s3 { width: 64px; }
+  .cab-item.pop { animation: pop 1s cubic-bezier(.3,1.6,.5,1) both; }
+  @keyframes pop { 0% { transform: scale(.3) rotate(-25deg); } 60% { transform: scale(1.35) rotate(8deg); } 100% { transform: scale(1); } }
+  #win-cabinet { background: rgba(255,255,255,.88); border-radius: 20px; padding: 8px 20px; margin: 4px 0 14px; }
+  #rec-cabinet { background: #fff; border: 3px solid #e3e0ef; border-radius: 16px; padding: 8px 20px; }
+  .logros { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 10px; border-top: 3px dashed #e3e0ef; }
+
+  #win-car.cupart { animation: bounce 1.2s ease-in-out infinite; }
+  #win-car.cupart.s1 { width: clamp(90px, 13vw, 120px); }
+  #win-car.cupart.s2 { width: clamp(120px, 17vw, 160px); }
+  #win-car.cupart.s3 { width: clamp(150px, 22vw, 200px); }
+  .big-btn.alt { background: #4dabf7; border-bottom-color: #1c7ed6; }
+  #win .row .big-btn { font-size: clamp(22px, 4.5vw, 34px); padding: 14px 30px; }
+
+  @media (orientation: landscape) and (max-height: 560px) {
+    .mascot { width: 80px; }
+    h1 { font-size: 30px; margin: 0; }
+    .subtitle { font-size: 16px; margin-bottom: 8px; }
+    .cup-btn { max-width: 150px; padding: 8px 6px; }
+    #win-car { width: 120px; }
+    #win-car.cupart.s3 { width: 110px; }
+    #win-car.cupart.s2 { width: 90px; }
+    #win-car.cupart.s1 { width: 70px; }
+    #win-cabinet { margin-bottom: 6px; padding: 4px 16px; }
+    #win .flag { font-size: 40px; }
+  }
+
   /* ---------- Modo papás: grabar voces ---------- */
   #parent-btn {
     position: fixed; top: 12px; right: 12px; z-index: 5;
@@ -378,8 +446,12 @@
 <section id="start" class="screen active">
   <div class="mascot" id="start-car"></div>
   <h1>¡Carreras de sílabas!</h1>
-  <p class="subtitle">Vos sos el auto amarillo · ¡Llegá primero a 10!</p>
-  <button class="big-btn" id="play-btn">¡Arrancar!</button>
+  <p class="subtitle">¡Elegí tu copa y llegá primero a 10!</p>
+  <div class="cups" id="cups">
+    <button class="cup-btn" data-level="1" aria-label="Copa chica"><span class="cup-badge"></span><div class="cup-art s1"></div><div class="cup-ex">MA · PI · BO</div></button>
+    <button class="cup-btn" data-level="2" aria-label="Copa mediana"><span class="cup-badge"></span><div class="cup-art s2"></div><div class="cup-ex">MA · ME · MI</div></button>
+    <button class="cup-btn" data-level="3" aria-label="Copa grande"><span class="cup-badge"></span><div class="cup-art s3"></div><div class="cup-ex">MA · PA · BA</div></button>
+  </div>
 </section>
 
 <!-- JUEGO -->
@@ -401,7 +473,11 @@
   <div id="win-car"></div>
   <h1 id="win-title">¡Ganaste la carrera!</h1>
   <p class="subtitle" id="win-sub"></p>
-  <button class="big-btn" id="again-btn">¡Otra carrera!</button>
+  <div id="win-cabinet" class="cabinet"></div>
+  <div class="row">
+    <button class="big-btn" id="again-btn">¡Otra carrera!</button>
+    <button class="big-btn alt" id="menu-btn">🏆 Otra copa</button>
+  </div>
 </section>
 
 <!-- MODO PAPÁS: GRABAR VOCES -->
@@ -426,6 +502,12 @@
       <button class="sm-btn" id="rec-import">⬆ Cargar copia</button>
       <input type="file" id="rec-file" accept=".json,application/json" hidden>
     </div>
+    <div class="logros">
+      <b>🏆 Logros</b>
+      <div id="rec-cabinet" class="cabinet"></div>
+      <button class="sm-btn" id="rec-reset">↺ Reiniciar logros</button>
+      <p class="tip">Borra las copas y vuelve a bloquear las consonantes (se empieza de nuevo con M, P y B). Tus grabaciones no se tocan.</p>
+    </div>
     <button class="sm-btn primary" id="rec-back">✔ Listo, volver al juego</button>
   </div>
 </section>
@@ -443,8 +525,8 @@
   // Versión visible abajo de la pantalla, para saber si el navegador cargó la última.
   // Historial: v1 juego base · v2 autos y voz lenta · v3 grabar voces · v4 mayúsculas y
   // error sin estrella · v5 arreglo para pasar de ronda · v6 número de versión ·
-  // v7 carrera contra otro auto a 10 puntos y todas las sílabas
-  const VERSION = "v7 · 31/12/2026 12:40";
+  // v7 carrera contra otro auto a 10 puntos y todas las sílabas · v8 tres niveles con copas
+  const VERSION = "v8 · 01/01/2027 09:45";
   document.getElementById("version").textContent = "Versión " + VERSION;
 
   const RACE_TARGET = 10;        // puntos para ganar la carrera (acierta = avanza el amarillo, error = avanza el violeta)
@@ -677,8 +759,43 @@
   // =========================================================
   //  Juego
   // =========================================================
-  let me = 0, rival = 0, target = null, locked = false, wins = 0, roundId = 0;
+  let me = 0, rival = 0, target = null, locked = false, wins = 0, roundId = 0, level = 1;
   try { wins = parseInt(localStorage.getItem("silabas_wins") || "0", 10) || 0; } catch(e){}
+
+  // ---------- copas (logros) ----------
+  // Nivel 1 (copa chica):   3 autos con vocales distintas
+  // Nivel 2 (copa mediana): misma consonante, distinta vocal  (MA · ME · MI)
+  // Nivel 3 (copa grande):  misma vocal, distinta consonante  (MA · PA · BA)
+  const CUP_COLORS = { 1: ["#cd7f32", "#8a5222"], 2: ["#c9d2de", "#8b95a5"], 3: ["#ffc41f", "#d49a00"] };
+  const CUP_NAMES  = { 1: "chica", 2: "mediana", 3: "grande" };
+  function cupSVG(l) {
+    const [c, d] = CUP_COLORS[l];
+    return `<svg class="cup-svg" viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M24 22 H9 Q5 50 30 57" fill="none" stroke="${d}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M76 22 H91 Q95 50 70 57" fill="none" stroke="${d}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 10 H78 V42 Q78 70 50 74 Q22 70 22 42 Z" fill="${c}" stroke="${d}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M32 18 V42 Q32 58 43 65" stroke="rgba(255,255,255,.65)" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <polygon points="50,24 53.5,33 63,33.5 55.5,39.5 58.5,48.5 50,43.5 41.5,48.5 44.5,39.5 37,33.5 46.5,33" fill="#fff" opacity=".9"/>
+      <rect x="43" y="74" width="14" height="15" fill="${d}"/>
+      <rect x="28" y="88" width="44" height="11" rx="4" fill="${c}" stroke="${d}" stroke-width="4"/>
+      <rect x="21" y="98" width="58" height="11" rx="4" fill="${d}"/>
+    </svg>`;
+  }
+  let cups = { 1: 0, 2: 0, 3: 0 };
+  try { const c = JSON.parse(localStorage.getItem("silabas_cups") || "{}"); [1, 2, 3].forEach(l => cups[l] = parseInt(c[l]) || 0); } catch(e){}
+  const saveCups = () => { try { localStorage.setItem("silabas_cups", JSON.stringify(cups)); } catch(e){} };
+  const cabinetHTML = pop => [1, 2, 3].map(l =>
+    `<div class="cab-item${pop === l ? " pop" : ""}"><div class="cab-cup s${l}">${cupSVG(l)}</div><span>×${cups[l]}</span></div>`).join("");
+  function renderCups(pop) {
+    document.querySelectorAll(".cup-btn").forEach(b => {
+      const l = +b.dataset.level, badge = b.querySelector(".cup-badge");
+      b.querySelector(".cup-art").innerHTML = cupSVG(l);
+      badge.textContent = cups[l];
+      badge.style.display = cups[l] ? "flex" : "none";
+    });
+    $("win-cabinet").innerHTML = cabinetHTML(pop);
+    $("rec-cabinet").innerHTML = cabinetHTML();
+  }
 
   const rand = n => Math.floor(Math.random() * n);
   const shuffle = arr => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -724,6 +841,22 @@
     return best;
   }
 
+  // Elige los 2 distractores según el nivel (si no alcanzan, cae al nivel 1).
+  function pickOptions(pool, t) {
+    const v = vowelOf(t), c = consOf(t);
+    if (level === 2) {                       // misma consonante, distinta vocal
+      const same = pool.filter(s => s !== t && consOf(s) === c && vowelOf(s) !== v);
+      if (same.length >= 2) return shuffle(same).slice(0, 2);
+    } else if (level === 3) {                // misma vocal, distinta consonante
+      const byCons = {};
+      shuffle(pool.filter(s => s !== t && vowelOf(s) === v && consOf(s) !== c))
+        .forEach(s => { if (!byCons[consOf(s)]) byCons[consOf(s)] = s; });
+      const picks = Object.values(byCons);
+      if (picks.length >= 2) return shuffle(picks).slice(0, 2);
+    }
+    return pickDistractors(pool, t);
+  }
+
   function newRound() {
     roundId++;
     locked = false;
@@ -733,7 +866,7 @@
     do { next = pool[rand(pool.length)]; } while (next === target && pool.length > 1);
     target = next;
 
-    const choices = shuffle([target, ...pickDistractors(pool, target)]);
+    const choices = shuffle([target, ...pickOptions(pool, target)]);
     const colors = shuffle(CAR_COLORS);
     optionsEl.innerHTML = "";
     choices.forEach((syl, i) => {
@@ -825,25 +958,36 @@
     if (won) {
       wins++;                                          // ganar desbloquea una consonante más
       try { localStorage.setItem("silabas_wins", String(wins)); } catch(e){}
+      cups[level]++;                                   // y suma una copa de este nivel
+      saveCups();
     }
-    $("win-flag").textContent  = won ? "🏁" : "🏁";
-    $("win-car").innerHTML     = carSVG(won ? ME_COLOR : RIVAL_COLOR, "", { eyes: true });
-    $("win-car").querySelector(".car-svg").classList.add("driving");
-    $("win-title").textContent = won ? "¡Ganaste la carrera!" : "¡Ganó el auto violeta!";
+    renderCups(won ? level : 0);
+    const art = $("win-car");
+    $("win-flag").style.display = won ? "none" : "";
+    if (won) {
+      art.className = "cupart s" + level;
+      art.innerHTML = cupSVG(level);
+    } else {
+      art.className = "";
+      art.innerHTML = carSVG(RIVAL_COLOR, "", { eyes: true });
+      art.querySelector(".car-svg").classList.add("driving");
+    }
+    $("win-title").textContent = won ? `¡Ganaste la copa ${CUP_NAMES[level]}!` : "¡Ganó el auto violeta!";
     $("win-sub").textContent   = won ? `Llegaste primero · ${me} a ${rival}` : `${rival} a ${me} · ¡Probemos de nuevo!`;
     $("again-btn").textContent = won ? "¡Otra carrera!" : "¡Revancha!";
     show("win");
     if (won) {
       sndWin();
-      confetti(60);
-      speak("¡Ganaste la carrera! ¡Sos un campeón!", { rate: TALK_RATE });
+      confetti(60, ["🏆","⭐","🎉","🌈","🎈"]);
+      speak(`¡Ganaste la copa ${CUP_NAMES[level]}! ¡Sos un campeón!`, { rate: TALK_RATE });
     } else {
       sndBad();
       speak("¡Casi! ¡Vamos a probar otra vez!", { rate: TALK_RATE });
     }
   }
 
-  function startGame() {
+  function startGame(lv) {
+    if (lv) level = lv;
     me = 0; rival = 0;
     target = null;
     renderTrack(false);
@@ -1068,21 +1212,39 @@
   (() => {
     const btn = $("parent-btn"); let t = null;
     const cancel = () => { clearTimeout(t); t = null; };
-    btn.addEventListener("pointerdown", () => { cancel(); t = setTimeout(() => { t = null; renderChips(); recMsg(""); show("rec"); }, 1200); });
+    btn.addEventListener("pointerdown", () => { cancel(); t = setTimeout(() => { t = null; renderChips(); renderCups(); recMsg(""); show("rec"); }, 1200); });
     ["pointerup", "pointerleave", "pointercancel"].forEach(ev => btn.addEventListener(ev, cancel));
   })();
 
   // =========================================================
   //  Eventos
   // =========================================================
-  $("play-btn").addEventListener("click", () => {
+  document.querySelectorAll(".cup-btn").forEach(b => b.addEventListener("click", () => {
     // desbloquea el reproductor de audio con el primer toque (necesario en iPad/iPhone)
     clipAudio.src = URL.createObjectURL(encodeWav(new Float32Array(400), 8000));
     clipAudio.play().catch(() => {});
     interrupt();
-    startGame();
+    startGame(+b.dataset.level);
+  }));
+  $("again-btn").addEventListener("click", () => { interrupt(); startGame(); });
+  $("menu-btn").addEventListener("click", () => { interrupt(); show("start"); });
+
+  // --- reiniciar logros (modo papás): hay que tocar dos veces ---
+  let resetArm = null;
+  $("rec-reset").addEventListener("click", () => {
+    const btn = $("rec-reset");
+    if (!resetArm) {
+      btn.textContent = "¿Seguro? Tocá de nuevo";
+      resetArm = setTimeout(() => { resetArm = null; btn.textContent = "↺ Reiniciar logros"; }, 4000);
+      return;
+    }
+    clearTimeout(resetArm); resetArm = null;
+    cups = { 1: 0, 2: 0, 3: 0 }; saveCups();
+    wins = 0; try { localStorage.setItem("silabas_wins", "0"); } catch(e){}
+    renderCups();
+    btn.textContent = "↺ Reiniciar logros";
+    recMsg("Logros reiniciados ✔");
   });
-  $("again-btn").addEventListener("click", startGame);
   listenBtn.addEventListener("pointerdown", () => { if (target && !locked) sayTarget(); });
   $("exit-btn").addEventListener("click", () => {
     target = null; locked = true; roundId++;
@@ -1091,6 +1253,7 @@
   });
 
   renderTrack(false);
+  renderCups();
 })();
 </script>
 </body>
